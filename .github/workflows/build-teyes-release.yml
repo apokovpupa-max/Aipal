@@ -1,3 +1,4 @@
+
 name: Build CarLauncher for TEYES (Release)
 
 on:
@@ -6,9 +7,11 @@ on:
     paths:
       - 'project.zip'
       - '.github/workflows/build-teyes-release.yml'
+    tags:
+      - 'v*'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-teyes-release:
@@ -81,3 +84,13 @@ jobs:
           path: dist/CarLauncher-TEYES-Release.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: DM Launcher ${{ github.ref_name }}
+          generate_release_notes: true
+          files: dist/CarLauncher-TEYES-Release.apk
+          fail_on_unmatched_files: true
